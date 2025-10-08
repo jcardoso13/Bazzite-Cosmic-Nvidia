@@ -3,7 +3,7 @@ FROM scratch AS ctx
 COPY build_files /
 
 # Base Image
-FROM ghcr.io/ublue-os/cosmic-atomic-nvidia
+FROM ghcr.io/ublue-os/bazzite-deck-nvidia-gnome:latest
 
 ## Other possible base images include:
 # FROM ghcr.io/ublue-os/bazzite:latest
@@ -23,6 +23,23 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/log \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build.sh
+# Install and configure Cosmic DE
+RUN --mount=type=cache,dst=/var/cache/rpm-ostree \
+    --mount=type=bind,from=ctx,source=/,target=/ctx \
+    rpm-ostree install \
+    cosmic-desktop && \
+    # Install gnome-software and gnome-disks
+    rpm-ostree install \
+    gnome-software \
+    gnome-disk-utility \
+    gparted \
+    gnome-keyring NetworkManager-tui \
+    NetworkManager-openvpn && \
+    # We remove cosmic-store and replace it with gnome-software for better functionality
+    rpm-ostree remove \
+    cosmic-store || true && \
+    /ctx/build/cleanup.sh && \
+    ostree container commit
     
 ### LINTING
 ## Verify final image and contents are correct.
