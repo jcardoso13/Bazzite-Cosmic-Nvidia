@@ -19,6 +19,31 @@ dnf5 install -y tmux
 # Disable COPRs so they don't end up enabled on the final image:
 # dnf5 -y copr disable ublue-os/staging
 
+
+dnf5 clean all && \
+rm -rf /var/cache/dnf/*
+
+dnf5 group install -y cosmic-desktop cosmic-desktop-apps
+
+dnf5 clean all && \
+rm -rf /var/cache/dnf/*
+
+dnf5 clean all && \
+rm -rf /var/cache/dnf/*
+
+dnf5 install -y @cosmic-desktop-environment
+dnf5 clean all && \
+rm -rf /var/cache/dnf/*
+
+# Other packages I use
+dnf5 install -y \
+    neovim \
+    ncdu \
+    NetworkManager-tui
+
+systemctl disable display-manager && systemctl enable cosmic-greeter.service -f
+
+
 #### Example for enabling a System Unit File
 
 systemctl enable podman.socket
