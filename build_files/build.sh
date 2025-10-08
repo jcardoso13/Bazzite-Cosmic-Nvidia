@@ -12,16 +12,6 @@ set -ouex pipefail
 # this installs a package from fedora repos
 # Tagged release
 
-dnf5 remove -y xwaylandvideobridge
-
-# Gets the mandatory packages installed in kde-desktop and removes them.
-dnf5 group info kde-desktop | \
-    sed -n '/^Mandatory packages\s*:/,/^\(Default\|Optional\) packages\s*:/ {
-        /^\(Default\|Optional\) packages\s*:/q  # Quit if we hit Default/Optional header
-        s/^.*:[[:space:]]*//p
-    }' | \
-    xargs dnf5 remove -y
-
 #dnf5 install -y \
 #    qt6-qtbase-gui \
 #    qt6-qtdeclarative \
@@ -36,28 +26,6 @@ dnf5 group info kde-desktop | \
 #    kf6-kiconthemes \
 #    breeze-icon-theme
 
-dnf5 clean all && \
-rm -rf /var/cache/dnf/*
-
-dnf5 group install -y cosmic-desktop cosmic-desktop-apps
-
-dnf5 clean all && \
-rm -rf /var/cache/dnf/*
-
-dnf5 clean all && \
-rm -rf /var/cache/dnf/*
-
-dnf5 install -y @cosmic-desktop-environment
-dnf5 clean all && \
-rm -rf /var/cache/dnf/*
-
-# Other packages I use
-dnf5 install -y \
-    neovim \
-    ncdu \
-    NetworkManager-tui
-
-systemctl disable display-manager && systemctl enable cosmic-greeter.service -f
 
 # Use a COPR Example:
 #
